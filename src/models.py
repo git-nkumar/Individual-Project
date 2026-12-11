@@ -66,6 +66,7 @@ class Participant(BaseModel):
         if any(not (-5 <= p <= 5) for p in self.preferences):
             raise ValueError("preferences must be integers within [-5, +5].")
         return self
+    
 class Meeting(BaseModel):
     meeting_id: str
     title: str
@@ -83,7 +84,7 @@ class SchedulingProblem(BaseModel):
         return np.array([p.availability for p in self.participants], dtype=bool)
 
     def preference_matrix(self) -> np.ndarray:
-        return np.array([p.preferences for p in self.participants], dtype=np.float64)
+        return np.array([p.preferences for p in self.participants], dtype=np.int64)
 
     def participant_index_map(self) -> Dict[str, int]:
         return {p.participant_id: idx for idx, p in enumerate(self.participants)}

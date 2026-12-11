@@ -56,8 +56,15 @@ def generate_synthetic_problem(
         preferences: list[int] = []
 
         for _day in range(days):
-            # True = free (80% chance), False = existing calendar conflict (20% chance)
-            day_avail = [rng.random() >= busy_probability for _ in range(horizon.slots_per_day)]
+            # Start with the whole day free, then place 1-2 realistic busy blocks (2-4 slots each)
+            day_avail = [True] * horizon.slots_per_day
+            num_blocks = rng.choice([1, 2])
+            for _ in range(num_blocks):
+                block_len = rng.choice([2, 3, 4])
+                block_start = rng.randint(0, horizon.slots_per_day - block_len)
+                for b in range(block_start, block_start + block_len):
+                    day_avail[b] = False
+
             day_prefs = _generate_day_preferences(rng, chronotype)
             availability.extend(day_avail)
             preferences.extend(day_prefs)

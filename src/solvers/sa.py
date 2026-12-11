@@ -12,7 +12,7 @@ from src.validator import evaluate_schedule
 class SimulatedAnnealingSolver(BaseSolver):
     """Metaheuristic baseline using Simulated Annealing with penalty-guided search."""
 
-    def __init__(self, seed: int = 42, initial_temp: float = 1.0, cooling_rate: float = 0.995):
+    def __init__(self, seed: int = 42, initial_temp: float = 1.0, cooling_rate: float = 0.9995):
         self.seed = seed
         self.initial_temp = initial_temp
         self.cooling_rate = cooling_rate
@@ -71,7 +71,7 @@ class SimulatedAnnealingSolver(BaseSolver):
         penalized_score = raw_obj - (10.0 * overlaps)
         return overlaps, penalized_score
     
-    def solve(self, problem: SchedulingProblem, time_limit_sec: float = 2.0) -> ScheduleSolution:
+    def solve(self, problem: SchedulingProblem, time_limit_sec: float = 5.0) -> ScheduleSolution:
         start_time = time.perf_counter()
         rng = random.Random(self.seed)
 

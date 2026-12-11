@@ -86,11 +86,10 @@ class CPSATSolver(BaseSolver):
                     participant_terms[pid].append((var, p_sum_scaled, dur))
 
                 avg_meeting_scaled = meeting_slot_sum // (dur * num_att)
-                weighted_contrib = (meeting.priority * avg_meeting_scaled) // total_priority
-                utility_terms.append(var * weighted_contrib)
+                utility_terms.append(var * meeting.priority * avg_meeting_scaled)
 
         total_utility_var = model.NewIntVar(0, SCALE, "total_utility")
-        model.Add(total_utility_var == sum(utility_terms))
+        model.Add(total_utility_var * total_priority <= sum(utility_terms))
 
         # Per-participant average satisfaction variables -> Rawlsian min_fairness_var
         p_sat_vars: List[cp_model.IntVar] = []
@@ -103,7 +102,7 @@ class CPSATSolver(BaseSolver):
                 model.Add(p_var == SCALE)
             else:
                 weighted_sum = sum(var * contrib for var, contrib, _ in terms)
-                model.Add(p_var * total_slots_for_p == weighted_sum)
+                model.Add(p_var * total_slots_for_p <= weighted_sum)
             p_sat_vars.append(p_var)
 
         min_fairness_var = model.NewIntVar(0, SCALE, "min_fairness")
